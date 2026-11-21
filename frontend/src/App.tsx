@@ -41,7 +41,7 @@ function Shell() {
     return () => cancelAnimationFrame(frame);
   }, [route.page, route.entryId, route.section, status]);
   useEffect(() => {
-    const names: Record<string, string> = { home: 'Seu caderno de exploração', wiki: 'Wiki', map: 'Atlas', discoveries: 'Curiosidades', tools: 'Laboratório', notebook: 'Meu caderno', community: 'Comunidade' };
+    const names: Record<string, string> = { home: 'Seu caderno de exploração', wiki: 'Wiki', map: 'Atlas', discoveries: 'Estúdio', tools: 'Laboratório', notebook: 'Meu caderno', community: 'Comunidade' };
     document.title = `${t(route.page === 'entry' ? entries.find(e => e.id === route.entryId)?.title || 'Verbete' : names[route.page])} · Leonida GTA VI`;
   }, [route.page, route.entryId, entries, language]);
   useEffect(() => {
@@ -54,7 +54,7 @@ function Shell() {
     };
     window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key);
   }, []);
-  const nav = [{ id: 'home', label: 'Descobrir' }, { id: 'wiki', label: 'A wiki' }, { id: 'map', label: 'Atlas' }, { id: 'discoveries', label: 'Curiosidades' }, { id: 'tools', label: 'Laboratório' }, { id: 'community', label: 'Comunidade' }, { id: 'notebook', label: 'Meu caderno' }];
+  const nav = [{ id: 'home', label: 'Descobrir' }, { id: 'wiki', label: 'A wiki' }, { id: 'map', label: 'Atlas' }, { id: 'discoveries', label: 'Estúdio' }, { id: 'tools', label: 'Laboratório' }, { id: 'community', label: 'Comunidade' }, { id: 'notebook', label: 'Meu caderno' }];
   return <>
     <a className="skip-link" href="#main" onClick={e => { e.preventDefault(); document.getElementById('main')?.focus(); }}>Pular para o conteúdo</a>
     <header className="header"><div className="header-inner"><button className="brand" aria-label="Leonida, página inicial" onClick={() => go('home')}><span className="brand-mark">L<span>✦</span></span><span>LEONIDA<small>GTA VI FIELD GUIDE</small></span></button>
