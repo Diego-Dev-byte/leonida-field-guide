@@ -24,3 +24,5 @@ services:
         sync: false
       - key: DATABASE_SSL_MODE
         value: verify-full
+      - key: DATABASE_SSL_ROOT_CERT
+        value: /app/classes/certs/supabase-ca.crt

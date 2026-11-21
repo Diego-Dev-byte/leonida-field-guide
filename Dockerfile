@@ -26,7 +26,7 @@ RUN groupadd --gid 10001 leonida && useradd --uid 10001 --gid leonida --no-creat
 COPY --from=backend-build /build/backend/target/classes ./classes
 COPY --from=backend-build /build/backend/target/dependency ./lib
 COPY --from=frontend-build /build/frontend/dist ./public
-ENV APP_ENV=production BIND_ADDRESS=0.0.0.0 PORT=10000 STATIC_DIR=/app/public
+ENV APP_ENV=production BIND_ADDRESS=0.0.0.0 PORT=10000 STATIC_DIR=/app/public DATABASE_SSL_ROOT_CERT=/app/classes/certs/supabase-ca.crt
 USER 10001:10001
 EXPOSE 10000
 ENTRYPOINT ["java", "-XX:MaxRAMPercentage=60", "-XX:+ExitOnOutOfMemoryError", "-cp", "/app/classes:/app/lib/*", "br.edu.leonida.Main"]

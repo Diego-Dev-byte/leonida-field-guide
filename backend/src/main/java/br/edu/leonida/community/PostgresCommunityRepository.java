@@ -17,6 +17,8 @@ public final class PostgresCommunityRepository implements CommunityRepository {
     public PostgresCommunityRepository(DatabaseConfig config) throws IOException {
         this.config = config;
         try (var connection = config.connect()) {
+            // Banco já migrado: a credencial de execução não precisa criar schemas no database.
+            if (schemaReady(connection)) return;
             connection.setAutoCommit(false);
             try (var sql = connection.createStatement()) {
                 // Migrações concorrentes de deploys usam a mesma trava transacional.
@@ -32,6 +34,15 @@ public final class PostgresCommunityRepository implements CommunityRepository {
                 connection.commit();
             }
         } catch (SQLException e) { throw failure(e); }
+    }
+    private boolean schemaReady(Connection connection) throws SQLException, IOException {
+        try (var sql = connection.createStatement(); var r = sql.executeQuery("SELECT schema_version FROM leonida_private.revision WHERE id=1")) {
+            if (!r.next() || r.getInt(1) != 1) throw new IOException("Versão do banco incompatível com este servidor.");
+            return true;
+        } catch (SQLException e) {
+            if ("42P01".equals(e.getSQLState()) || "3F000".equals(e.getSQLState())) return false;
+            throw e;
+        }
     }
     @Override public boolean shared() { return true; }
     @Override public String kind() { return "postgresql"; }

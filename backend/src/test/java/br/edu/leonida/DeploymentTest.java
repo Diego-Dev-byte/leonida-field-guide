@@ -25,6 +25,14 @@ public final class DeploymentTest {
         invalid(Map.of("JDBC_DATABASE_URL", "jdbc:postgresql://host/banco", "DATABASE_USER", "u", "DATABASE_PASSWORD", "senha", "APP_ENV", "production", "DATABASE_SSL_MODE", "disable"));
         var config = new DatabaseConfig(Map.of("JDBC_DATABASE_URL", "jdbc:postgresql://localhost:5432/banco", "DATABASE_USER", "u", "DATABASE_PASSWORD", "senha-secreta"));
         check(!config.toString().contains("senha-secreta"), "Configuração não vaza segredo");
+        try (var resource = DeploymentTest.class.getResourceAsStream("/certs/supabase-ca.crt")) {
+            if (resource == null) throw new AssertionError("CA pública do Supabase ausente");
+            var cert = (java.security.cert.X509Certificate) java.security.cert.CertificateFactory.getInstance("X.509").generateCertificate(resource);
+            cert.checkValidity();
+            check(cert.getBasicConstraints() >= 0, "Certificado público é uma CA");
+            check(java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(cert.getEncoded()))
+                .equals("807025ad50d4ed219d2c9c7d299c004f824eb00cf7f65afef607d07b72e6cafa"), "Fingerprint da CA do Supabase");
+        }
         var dir = Files.createTempDirectory("leonida-static-test-");
         var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         var executor = Executors.newVirtualThreadPerTaskExecutor(); server.setExecutor(executor);

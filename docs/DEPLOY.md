@@ -42,8 +42,9 @@ Configuração para o Render:
 | `DATABASE_USER` | Usuário indicado pelo pooler, geralmente `postgres.REFERENCIA_DO_PROJETO` |
 | `DATABASE_PASSWORD` | Senha da credencial do banco; campo secreto no Render |
 | `DATABASE_SSL_MODE` | `verify-full` |
+| `DATABASE_SSL_ROOT_CERT` | `/app/classes/certs/supabase-ca.crt` (já incluído na imagem) |
 
-A URL JDBC **não inclui usuário, senha ou parâmetros**. Isso permite senhas com caracteres especiais sem codificá-las dentro de uma URL e evita vazamentos em logs. O driver usa as autoridades certificadoras confiáveis do Java. Caso o projeto use uma CA que não esteja nesse conjunto, use o certificado raiz fornecido pelo Supabase como secret file e configure `DATABASE_SSL_ROOT_CERT=/etc/secrets/supabase-ca.crt`. Não desative a verificação TLS.
+A URL JDBC **não inclui usuário, senha ou parâmetros**. Isso permite senhas com caracteres especiais sem codificá-las dentro de uma URL e evita vazamentos em logs. A imagem inclui a CA pública oficial do Supabase, necessária para validar o pooler com `verify-full`; origem, validade e fingerprint ficam em `backend/src/main/resources/certs/README.txt`. Esse arquivo não contém chave privada e não altera a truststore do sistema. Se a autoridade do projeto mudar, substitua a CA pelo certificado fornecido no painel e confira sua fingerprint. Não desative a verificação TLS. Para outro provedor que use autoridades públicas do Java, deixe `DATABASE_SSL_ROOT_CERT` vazio.
 
 O Java usa a credencial de banco como proprietária das tabelas que ele cria no schema privado. Ao usar um papel dedicado em vez de `postgres`, conceda acesso apenas a esse schema e permissão para aplicar sua migração. O schema não deve ser adicionado aos schemas expostos pela Data API do Supabase.
 
