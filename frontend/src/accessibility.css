@@ -1,0 +1,16 @@
+/* Texto secundário mantém contraste também nos painéis verdes claros. */
+.helper-text, .reader-metadata, .reader-source-kind p, .source-box > p:last-child,
+.notes-list span, .notes-list small, .note-save-status, .note-editor-top > span,
+.stat-grid span, .quiz-history small, .milestone-grid p, .milestone-grid span,
+.protected-note, .plan-count, .plan-empty, .itinerary-visit small, .field-prompt > small,
+.atlas-disclaimer, .comparison-table td, .person-detail li > span,
+.quiz-review p, .answer-correct, .source-note { color: #627257; }
+.milestone-grid article { color: #667b56; }
+.checkbox-label input:focus-visible { outline: 3px solid #47826a; outline-offset: 4px; }
+.reader-sidebar button, .workspace-tabs button, .people-selector button { min-height: 40px; }
+.quiz-question > h3:focus, .quiz-score > h3:focus { outline: none; }
+.paste-backup { border: 1px solid var(--line); padding: 23px; border-radius: 6px; margin-top: 25px; }
+.paste-backup summary { cursor: pointer; font-size: .875rem; font-weight: 600; color: #5b744d; }
+.paste-backup > p { font-size: .875rem; line-height: 1.8; color: #627257; margin: 18px 0; }
+.paste-backup textarea { font: .875rem/1.7 ui-monospace, monospace; }
+.paste-backup .button { margin-top: 18px; }

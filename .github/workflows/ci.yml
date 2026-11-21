@@ -1,0 +1,63 @@
+name: Validar Leonida
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: leonida_test
+          POSTGRES_USER: leonida_test
+          POSTGRES_PASSWORD: senha_descartavel_apenas_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U leonida_test -d leonida_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Compilar Java e conferir comunidade local
+        shell: bash
+        run: |
+          mkdir -p backend/build/classes backend/lib
+          find backend/src/main/java backend/src/test/java -name '*.java' -print0 | xargs -0 javac --release 21 -encoding UTF-8 -d backend/build/classes
+          cp -R backend/src/main/resources/. backend/build/classes/
+          java -cp backend/build/classes br.edu.leonida.CatalogTest
+          java -cp backend/build/classes br.edu.leonida.CommunityTest
+          java -cp backend/build/classes br.edu.leonida.DeploymentTest
+          java -cp backend/build/classes br.edu.leonida.Main --export frontend/public/catalog.json
+          java -cp backend/build/classes br.edu.leonida.Main --export-quiz frontend/public/quiz.json
+      - name: Conferir PostgreSQL real
+        env:
+          LEONIDA_TEST_POSTGRES: 'true'
+          JDBC_DATABASE_URL: jdbc:postgresql://127.0.0.1:5432/leonida_test
+          DATABASE_USER: leonida_test
+          DATABASE_PASSWORD: senha_descartavel_apenas_ci
+          DATABASE_SSL_MODE: disable
+          APP_ENV: test
+        run: |
+          curl --fail --silent --show-error --location https://repo.maven.apache.org/maven2/org/postgresql/postgresql/42.7.14/postgresql-42.7.14.jar -o backend/lib/postgresql-42.7.14.jar
+          echo '73914527305a40cce504b0d3d90b23caf565136912d607ae8ae7c5895512332c  backend/lib/postgresql-42.7.14.jar' | sha256sum --check
+          java -cp 'backend/build/classes:backend/lib/*' br.edu.leonida.CommunityTest
+          java -cp 'backend/build/classes:backend/lib/*' br.edu.leonida.PostgresRepositoryTest
+          PGPASSWORD="$DATABASE_PASSWORD" psql -h 127.0.0.1 -U "$DATABASE_USER" -d leonida_test -c 'CREATE DATABASE leonida_import_test;'
+          JDBC_DATABASE_URL=jdbc:postgresql://127.0.0.1:5432/leonida_import_test java -cp 'backend/build/classes:backend/lib/*' br.edu.leonida.CommunityImportTest
+      - name: Testar e compilar React
+        run: |
+          npm --prefix frontend ci
+          npm --prefix frontend test
+          npm --prefix frontend run build
+      - name: Construir imagem de publicação
+        run: docker build --tag leonida-ci .

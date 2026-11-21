@@ -1,0 +1,14 @@
+node_modules/
+dist/
+backend/build/
+backend/data/
+backend/lib/
+backend/target/
+*.pem
+*.key
+*.log
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.DS_Store

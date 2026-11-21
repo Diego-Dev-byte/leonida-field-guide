@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: leonida-field-guide
+    runtime: docker
+    plan: free
+    numInstances: 1
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: BIND_ADDRESS
+        value: 0.0.0.0
+      - key: STATIC_DIR
+        value: /app/public
+      - key: TRUST_PROXY
+        value: "true"
+      - key: JDBC_DATABASE_URL
+        sync: false
+      - key: DATABASE_USER
+        sync: false
+      - key: DATABASE_PASSWORD
+        sync: false
+      - key: DATABASE_SSL_MODE
+        value: verify-full

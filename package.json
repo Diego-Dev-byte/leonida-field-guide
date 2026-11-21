@@ -1,0 +1,14 @@
+{
+  "name": "leonida-wiki",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "powershell -ExecutionPolicy Bypass -File scripts/dev.ps1",
+    "build": "npm --prefix frontend run build",
+    "test": "powershell -ExecutionPolicy Bypass -File scripts/test.ps1",
+    "test:api": "powershell -ExecutionPolicy Bypass -File scripts/api-test.ps1",
+    "test:postgres": "powershell -ExecutionPolicy Bypass -File scripts/test-postgres.ps1",
+    "setup:postgres": "powershell -ExecutionPolicy Bypass -File scripts/install-jdbc.ps1",
+    "catalog": "powershell -ExecutionPolicy Bypass -File scripts/backend.ps1 -BuildOnly -Export"
+  }
+}

@@ -1,0 +1,16 @@
+.git
+.github
+.codex
+.agents
+**/node_modules
+**/dist
+backend/build
+backend/data
+backend/lib
+backend/target
+docs
+*.log
+**/*.tsbuildinfo
+.env
+.env.*
+!.env.example
