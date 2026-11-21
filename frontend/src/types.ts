@@ -13,7 +13,7 @@ export type Preferences = {
   read: string[]; itinerary: string[]; planName: string; notes: Note[];
   challenges: string[]; quizHistory: QuizRun[]; largeText: boolean;
 };
-export type Page = 'home' | 'wiki' | 'map' | 'notebook' | 'tools' | 'entry' | 'community';
+export type Page = 'home' | 'wiki' | 'map' | 'notebook' | 'tools' | 'entry' | 'community' | 'discoveries';
 export type Route = { page: Page; section: string; entryId: string };
 export type CatalogStatus = 'loading' | 'online' | 'offline' | 'error';
 export type QuizQuestion = { id: string; topic: string; prompt: string; options: string[]; correctIndex?: number; explanation?: string; entryId?: string };

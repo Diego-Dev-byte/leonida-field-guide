@@ -6,6 +6,7 @@ import { CatalogNotice, Loading } from './components/shared';
 import Home from './pages/Home';
 import Library from './pages/Library';
 import Reader from './pages/Reader';
+import Discoveries from './pages/Discoveries';
 import Atlas from './pages/Atlas';
 import LanguageSwitch from './i18n/LanguageSwitch';
 import { t, useLanguage } from './i18n/locale';
@@ -40,7 +41,7 @@ function Shell() {
     return () => cancelAnimationFrame(frame);
   }, [route.page, route.entryId, route.section, status]);
   useEffect(() => {
-    const names: Record<string, string> = { home: 'Seu caderno de exploração', wiki: 'Wiki', map: 'Atlas', tools: 'Laboratório', notebook: 'Meu caderno', community: 'Comunidade' };
+    const names: Record<string, string> = { home: 'Seu caderno de exploração', wiki: 'Wiki', map: 'Atlas', discoveries: 'Curiosidades', tools: 'Laboratório', notebook: 'Meu caderno', community: 'Comunidade' };
     document.title = `${t(route.page === 'entry' ? entries.find(e => e.id === route.entryId)?.title || 'Verbete' : names[route.page])} · Leonida GTA VI`;
   }, [route.page, route.entryId, entries, language]);
   useEffect(() => {
@@ -53,7 +54,7 @@ function Shell() {
     };
     window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key);
   }, []);
-  const nav = [{ id: 'home', label: 'Descobrir' }, { id: 'wiki', label: 'A wiki' }, { id: 'map', label: 'Atlas' }, { id: 'tools', label: 'Laboratório' }, { id: 'community', label: 'Comunidade' }, { id: 'notebook', label: 'Meu caderno' }];
+  const nav = [{ id: 'home', label: 'Descobrir' }, { id: 'wiki', label: 'A wiki' }, { id: 'map', label: 'Atlas' }, { id: 'discoveries', label: 'Curiosidades' }, { id: 'tools', label: 'Laboratório' }, { id: 'community', label: 'Comunidade' }, { id: 'notebook', label: 'Meu caderno' }];
   return <>
     <a className="skip-link" href="#main" onClick={e => { e.preventDefault(); document.getElementById('main')?.focus(); }}>Pular para o conteúdo</a>
     <header className="header"><div className="header-inner"><button className="brand" aria-label="Leonida, página inicial" onClick={() => go('home')}><span className="brand-mark">L<span>✦</span></span><span>LEONIDA<small>GTA VI FIELD GUIDE</small></span></button>
@@ -62,8 +63,8 @@ function Shell() {
     </div></header>
     <div className="content-wrap language-toolbar"><LanguageSwitch/>{language === 'en' && <p data-no-translate>English translation of the interface and wiki. Community posts and personal notes stay in their original language. Wiki text is machine translated; check the linked sources when needed.</p>}</div>
     <main id="main" tabIndex={-1}><div className="content-wrap global-status"><CatalogNotice/>{status === 'loading' && <Loading/>}</div>
-      {(route.page === 'community' || (status !== 'loading' && (status !== 'error' || route.page === 'notebook'))) && <Suspense fallback={<Loading/>}>
-        {route.page === 'home' ? <Home/> : <div className="content-wrap">{route.page === 'wiki' && <Library section={route.section}/>} {route.page === 'map' && <Atlas regionId={route.section}/>} {route.page === 'entry' && <Reader key={route.entryId} id={route.entryId}/>} {route.page === 'tools' && <Tools section={route.section}/>} {route.page === 'notebook' && <Notebook section={route.section}/>} {route.page === 'community' && <Community/>}</div>}
+      {(route.page === 'discoveries' || route.page === 'community' || (status !== 'loading' && (status !== 'error' || route.page === 'notebook'))) && <Suspense fallback={<Loading/>}>
+        {route.page === 'home' ? <Home/> : <div className="content-wrap">{route.page === 'discoveries' && <Discoveries/>} {route.page === 'wiki' && <Library section={route.section}/>} {route.page === 'map' && <Atlas regionId={route.section}/>} {route.page === 'entry' && <Reader key={route.entryId} id={route.entryId}/>} {route.page === 'tools' && <Tools section={route.section}/>} {route.page === 'notebook' && <Notebook section={route.section}/>} {route.page === 'community' && <Community/>}</div>}
       </Suspense>}
       <div className="content-wrap"><section className="editorial-note"><span className="note-icon"><Heart size={23}/></span><div><h3>Informação com fonte. Espaço para descobrir.</h3><p>Uma wiki independente com guias de uso, métodos editoriais e um caderno pessoal. Ferramentas do site não alteram o progresso no jogo.</p></div><button className="text-button" onClick={() => go('entry/fontes-wiki')}>Nosso método<BookOpen size={16}/></button></section></div>
     </main>
