@@ -4,7 +4,7 @@ export type Entry = {
   category: Category; spoiler: boolean; badge: string; source: string; sourceLabel: string;
   paragraphs: string[]; mapX?: number; mapY?: number; readingMinutes?: number;
   sections?: { title: string; paragraphs: string[]; bullets: string[] }[];
-  tags?: string[]; relatedIds?: string[]; editorial?: boolean;
+  tags?: string[]; relatedIds?: string[]; editorial?: boolean; searchTerms?: string[];
 };
 export type Note = { id: string; title: string; body: string; regionId: string; entryId: string; spoiler: boolean; createdAt: string; updatedAt: string };
 export type QuizRun = { id: string; topic: string; score: number; total: number; date: string };

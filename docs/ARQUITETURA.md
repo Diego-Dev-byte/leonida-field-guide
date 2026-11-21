@@ -98,3 +98,13 @@ Uma leitura usa transação `REPEATABLE READ` para montar um snapshot coerente. 
 `Main --import-community ARQUIVO` importa o arquivo legado em uma transação apenas para um banco vazio, preservando IDs e hashes. A origem não é apagada. Migração e reconexão após reinício são testadas com banco descartável. `Dockerfile` e `render.yaml` empacotam React e Java no mesmo domínio, executando com usuário sem privilégios. A API mantém loopback local por padrão; a imagem usa `BIND_ADDRESS=0.0.0.0` e `PORT` da plataforma.
 
 O health acrescenta `storage: file|postgresql`. Sua resposta confirma o processo e a configuração; a consulta do mural é necessária para testar a disponibilidade atual do banco. A configuração e os limites dos planos gratuitos estão em [DEPLOY.md](DEPLOY.md).
+
+## Internacionalização PT/EN
+
+`i18n/locale.ts` mantém o idioma com `useSyncExternalStore`, seleciona `pt`/`en`, sincroniza abas e ajusta `html.lang`. A preferência usa `leonida.language.v1`, separada do caderno. O padrão acompanha o idioma do navegador apenas até a primeira escolha explícita. A troca não remonta as páginas nem redefine formulários, sessão, rotas, progresso ou spoilers.
+
+O runtime JSX local envolve `react/jsx-runtime` e `react/jsx-dev-runtime`: traduz strings de apresentação, placeholders e rótulos acessíveis na criação dos elementos, sem editar o DOM após o React. Não modifica valores de inputs, callbacks, IDs, nomes de campo ou URLs. `data-no-translate` preserva nomes, relatos, comentários, notas e títulos pessoais. O Vite exclui o runtime local da pré-compilação de dependências para evitar uma cópia separada do estado de idioma no desenvolvimento.
+
+O provider localiza cópias dos verbetes, mantendo IDs, categorias, fontes e regras de spoilers. `searchTerms` guarda o texto original apenas para pesquisa; tags exibidas são traduzidas. O quiz mantém índices e avaliação Java, traduzindo somente a apresentação. Datas usam `en-US` ou `pt-BR`. Confirmações nativas são traduzidas explicitamente.
+
+`en.json` é um dicionário embarcado, gerado uma vez com Argos Translate PT→EN em ambiente local isolado e revisado nos principais controles, nomes e marcadores. A aplicação publicada não usa Argos/Python, não chama tradutores e não transmite contribuições dos visitantes. Texto editorial traduzido automaticamente pode exigir revisão humana; o aviso na interface inglesa e o botão para português preservam acesso ao original.

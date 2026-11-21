@@ -5,5 +5,6 @@ import './styles.css';
 import './readability.css';
 import './workspace.css';
 import './community.css';
+import './i18n/language.css';
 import './accessibility.css';
 ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><App /></React.StrictMode>);

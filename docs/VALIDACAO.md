@@ -62,3 +62,16 @@ Não houve publicação pública, teste em aparelho físico, ensaio de carga, av
 - Sem alteração da chave de preferências, catálogo, quiz ou dados pessoais existentes. Os ensaios não usam os dados do mural definitivo.
 
 O Docker Desktop instalado informou ausência de virtualização e não iniciou o engine. O build de imagem não foi executado nesta máquina; há uma etapa específica no CI para verificá-lo em Linux. Isso não impediu testes reais do PostgreSQL, Maven, Java ou frontend. Conexão TLS ao Supabase e build/execução no Render precisam de validação no serviço hospedado. Os testes locais de banco usam TLS desativado apenas em loopback descartável; produção rejeita essa configuração.
+
+### Verificações na nuvem
+
+O repositório privado `Diego-Dev-byte/leonida-field-guide` recebeu o código. Os dois primeiros workflows do GitHub Actions passaram, incluindo construção Docker em Linux. A conexão JDBC real ao Supabase foi conferida com `verify-full`, a CA pública oficial e a credencial restrita proprietária do schema, sem conceder criação de schemas a essa credencial. O servidor pula DDL no startup quando o schema já está na versão compatível.
+
+O primeiro deploy no Render Free, região Virginia, ficou ativo em `https://leonida-field-guide.onrender.com`. O smoke test público passou: HTML, API PostgreSQL, catálogo e mural pelo mesmo domínio. Essa verificação somente leu o mural; não incluiu relatos ou contas fictícias no banco público. A CA pública tem fingerprint DER SHA-256 `807025AD50D4ED219D2C9C7D299C004F824EB00CF7F65AFEF607D07B72E6CAFA` e validade até 26/04/2031, conferidos com o JDK.
+
+## Botão Português / English
+
+- Seis testes de internacionalização acrescentados ao Vitest: alternância, marcadores dinâmicos, JSX, preservação de conteúdo de usuário e valores de formulário, cobertura dos títulos/descrições/seções/parágrafos dos 37 verbetes e busca em português/inglês.
+- Prévia no navegador: alternância nos dois sentidos, idioma do documento e título da página, formulário preenchido mantido na mesma página, busca `camera` encontrando o guia traduzido, leitura em inglês com seções/fontes e nota pessoal anterior ainda em português.
+- Dicionário local PT→EN gerado com Argos Translate e modelo de português para inglês, sem enviar conteúdo a serviços de tradução. Controles principais e traduções problemáticas encontradas na conferência visual foram corrigidos.
+- Não houve revisão humana integral de cada parágrafo traduzido. A interface identifica a tradução automática e permite voltar ao português. Publicações, comentários e notas não são traduzidos.

@@ -7,6 +7,8 @@ import Home from './pages/Home';
 import Library from './pages/Library';
 import Reader from './pages/Reader';
 import Atlas from './pages/Atlas';
+import LanguageSwitch from './i18n/LanguageSwitch';
+import { t, useLanguage } from './i18n/locale';
 
 const Tools = lazy(() => import('./pages/Tools'));
 const Notebook = lazy(() => import('./pages/Notebook'));
@@ -14,6 +16,7 @@ const Community = lazy(() => import('./pages/Community'));
 
 export default function App() { return <LeonidaProvider><Shell/></LeonidaProvider>; }
 function Shell() {
+  const language = useLanguage();
   const { prefs, setPrefs, entries, status, toast, notify } = useLeonida();
   const [route, setRoute] = useState(() => parseRoute(window.location.hash));
   const [menu, setMenu] = useState(false); const pendingSearch = useRef(false);
@@ -29,7 +32,7 @@ function Shell() {
     window.scrollTo({ top: 0, behavior: 'instant' });
     const frame = requestAnimationFrame(() => {
       if (pendingSearch.current) {
-        const field = document.querySelector<HTMLInputElement>('input[aria-label="Buscar na biblioteca"]');
+        const field = document.querySelector<HTMLInputElement>('#library-search');
         if (field) { field.focus(); pendingSearch.current = false; return; }
       }
       document.querySelector<HTMLElement>('[data-page-title]')?.focus({ preventScroll: true });
@@ -38,13 +41,13 @@ function Shell() {
   }, [route.page, route.entryId, route.section, status]);
   useEffect(() => {
     const names: Record<string, string> = { home: 'Seu caderno de exploração', wiki: 'Wiki', map: 'Atlas', tools: 'Laboratório', notebook: 'Meu caderno', community: 'Comunidade' };
-    document.title = `${route.page === 'entry' ? entries.find(e => e.id === route.entryId)?.title || 'Verbete' : names[route.page]} · Leonida GTA VI`;
-  }, [route.page, route.entryId, entries]);
+    document.title = `${t(route.page === 'entry' ? entries.find(e => e.id === route.entryId)?.title || 'Verbete' : names[route.page])} · Leonida GTA VI`;
+  }, [route.page, route.entryId, entries, language]);
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
-        const field = document.querySelector<HTMLInputElement>('input[aria-label="Buscar na biblioteca"]');
+        const field = document.querySelector<HTMLInputElement>('#library-search');
         if (field) field.focus(); else { pendingSearch.current = true; go('wiki'); }
       }
     };
@@ -55,8 +58,9 @@ function Shell() {
     <a className="skip-link" href="#main" onClick={e => { e.preventDefault(); document.getElementById('main')?.focus(); }}>Pular para o conteúdo</a>
     <header className="header"><div className="header-inner"><button className="brand" aria-label="Leonida, página inicial" onClick={() => go('home')}><span className="brand-mark">L<span>✦</span></span><span>LEONIDA<small>GTA VI FIELD GUIDE</small></span></button>
       <nav className={`main-nav ${menu ? 'menu-open' : ''}`} aria-label="Navegação principal">{nav.map(n => <button key={n.id} className={route.page === n.id || (n.id === 'wiki' && route.page === 'entry') ? 'nav-active' : ''} aria-current={route.page === n.id ? 'page' : undefined} onClick={() => { go(n.id); setMenu(false); }}>{n.label}</button>)}</nav>
-      <div className="header-tools"><button className="icon-button global-search" aria-label="Abrir busca da wiki" onClick={() => { const field = document.querySelector<HTMLInputElement>('input[aria-label="Buscar na biblioteca"]'); if (field) field.focus(); else { pendingSearch.current = true; go('wiki'); } }}><Search size={18}/></button><button className={`spoiler-toggle ${prefs.spoilers ? 'spoilers-off' : ''}`} aria-pressed={!prefs.spoilers} onClick={() => setPrefs(p => ({ ...p, spoilers: !p.spoilers }))}>{prefs.spoilers ? <Eye size={16}/> : <ShieldCheck size={16}/>}<span>{prefs.spoilers ? 'Spoilers liberados' : 'Sem spoilers'}</span></button><button className="icon-button menu-toggle" onClick={() => setMenu(!menu)} aria-label={menu ? 'Fechar navegação' : 'Abrir navegação'} aria-expanded={menu}>{menu ? <X/> : <Menu/>}</button></div>
+      <div className="header-tools"><button className="icon-button global-search" aria-label="Abrir busca da wiki" onClick={() => { const field = document.querySelector<HTMLInputElement>('#library-search'); if (field) field.focus(); else { pendingSearch.current = true; go('wiki'); } }}><Search size={18}/></button><button className={`spoiler-toggle ${prefs.spoilers ? 'spoilers-off' : ''}`} aria-pressed={!prefs.spoilers} onClick={() => setPrefs(p => ({ ...p, spoilers: !p.spoilers }))}>{prefs.spoilers ? <Eye size={16}/> : <ShieldCheck size={16}/>}<span>{prefs.spoilers ? 'Spoilers liberados' : 'Sem spoilers'}</span></button><button className="icon-button menu-toggle" onClick={() => setMenu(!menu)} aria-label={menu ? 'Fechar navegação' : 'Abrir navegação'} aria-expanded={menu}>{menu ? <X/> : <Menu/>}</button></div>
     </div></header>
+    <div className="content-wrap language-toolbar"><LanguageSwitch/>{language === 'en' && <p data-no-translate>English translation of the interface and wiki. Community posts and personal notes stay in their original language. Wiki text is machine translated; check the linked sources when needed.</p>}</div>
     <main id="main" tabIndex={-1}><div className="content-wrap global-status"><CatalogNotice/>{status === 'loading' && <Loading/>}</div>
       {(route.page === 'community' || (status !== 'loading' && (status !== 'error' || route.page === 'notebook'))) && <Suspense fallback={<Loading/>}>
         {route.page === 'home' ? <Home/> : <div className="content-wrap">{route.page === 'wiki' && <Library section={route.section}/>} {route.page === 'map' && <Atlas regionId={route.section}/>} {route.page === 'entry' && <Reader key={route.entryId} id={route.entryId}/>} {route.page === 'tools' && <Tools section={route.section}/>} {route.page === 'notebook' && <Notebook section={route.section}/>} {route.page === 'community' && <Community/>}</div>}

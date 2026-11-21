@@ -8,6 +8,12 @@ O projeto está preparado para **Render Free + PostgreSQL do Supabase Free**. O 
 
 Veja o [passo a passo de publicação, variáveis, importação e testes](docs/DEPLOY.md). As configurações foram preparadas; isso por si só não cria contas, projetos ou um endereço público.
 
+## Português e English
+
+O botão de idioma fica logo abaixo do menu. A escolha é guardada separadamente em `leonida.language.v1`; visitantes com navegador em inglês começam em inglês quando ainda não escolheram um idioma. Menus, formulários, ferramentas, quiz e os 37 verbetes têm dicionário local. A busca aceita termos originais e traduzidos. Publicações, nomes de usuários, comentários e notas pessoais permanecem no idioma original.
+
+Os textos da wiki foram traduzidos automaticamente por um modelo local PT→EN e os principais controles receberam revisão editorial. A interface informa essa condição e preserva as fontes e o acesso ao português. Nenhum texto do visitante é enviado para um serviço de tradução. O dicionário em `frontend/src/i18n/en.json` pode ser revisado sem instalar o modelo ou adicionar uma dependência de tradução ao site publicado.
+
 ## Executar no Windows
 
 Requisitos: Node.js 22.12+ (ou 24 LTS), npm e JDK 21+. Os scripts procuram o JDK em `JAVA_HOME` e nas pastas convencionais de instalação. No modo local com arquivo não é necessário instalar Maven, Spring ou um banco. O build Docker usa Maven e inclui o driver JDBC PostgreSQL; `npm.cmd run setup:postgres` prepara o driver para uso opcional no Windows.

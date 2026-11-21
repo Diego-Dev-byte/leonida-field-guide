@@ -1,7 +1,8 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import type { Dispatch, SetStateAction, ReactNode } from 'react';
 import type { CatalogStatus, Entry, Preferences } from '../types';
 import { readPreferences, STORAGE_KEY, toggleItem } from '../catalog';
+import { localizeEntry, useLanguage } from '../i18n/locale';
 
 type State = {
   entries: Entry[]; status: CatalogStatus; prefs: Preferences; setPrefs: Dispatch<SetStateAction<Preferences>>;
@@ -15,6 +16,7 @@ export function isEntryArray(value: unknown): value is Entry[] {
     && typeof e.source === 'string' && Array.isArray(e.paragraphs) && e.paragraphs.every((p: unknown) => typeof p === 'string'));
 }
 export function LeonidaProvider({ children }: { children: ReactNode }) {
+  const language = useLanguage();
   const [prefs, setPrefs] = useState<Preferences>(readPreferences);
   const [entries, setEntries] = useState<Entry[]>([]);
   const [status, setStatus] = useState<CatalogStatus>('loading');
@@ -56,6 +58,7 @@ export function LeonidaProvider({ children }: { children: ReactNode }) {
     setPrefs(p => ({ ...p, favorites: toggleItem(p.favorites, id) }));
     notify(prefs.favorites.includes(id) ? 'Verbete removido dos favoritos.' : 'Verbete salvo no seu caderno.');
   };
-  return <Context.Provider value={{ entries: entries.filter(e => prefs.spoilers || !e.spoiler), status, prefs, setPrefs, notify, toast, retry: () => setAttempt(a => a + 1), favorite }}>{children}</Context.Provider>;
+  const localized = useMemo(() => entries.filter(e => prefs.spoilers || !e.spoiler).map(e => localizeEntry(e, language)), [entries, prefs.spoilers, language]);
+  return <Context.Provider value={{ entries: localized, status, prefs, setPrefs, notify, toast, retry: () => setAttempt(a => a + 1), favorite }}>{children}</Context.Provider>;
 }
 export function useLeonida() { const value = useContext(Context); if (!value) throw new Error('LeonidaProvider ausente'); return value; }

@@ -1,3 +1,4 @@
+import { t } from '../i18n/locale';
 import { Bookmark, BookOpen, Check, Copy, ExternalLink, MapPin, NotebookPen, Type } from 'lucide-react';
 import { useState } from 'react';
 import { useLeonida } from '../state/LeonidaContext';
@@ -19,7 +20,7 @@ export default function Reader({ id }: { id: string }) {
     const now = new Date().toISOString();
     setPrefs(p => {
       const previous = p.notes.find(n => n.id === noteId);
-      const updated: Note = { id: noteId, title: `Sobre ${entry!.title}`, body, entryId: id,
+      const updated: Note = { id: noteId, title: t(`Sobre ${entry!.title}`), body, entryId: id,
         regionId: entry!.category === 'LUGARES' ? id : '', spoiler: entry!.spoiler || previous?.spoiler === true,
         createdAt: previous?.createdAt || now, updatedAt: now };
       return { ...p, notes: [...p.notes.filter(n => n.id !== noteId), updated] };

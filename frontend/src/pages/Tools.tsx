@@ -1,3 +1,4 @@
+import { t } from '../i18n/locale';
 import { useState } from 'react';
 import { BookOpen, Check, ChevronDown, ChevronUp, Compass, ExternalLink, MapPin, Plus, Route, Trash2, Users } from 'lucide-react';
 import { useLeonida } from '../state/LeonidaContext';
@@ -23,7 +24,7 @@ function Planner() {
   const itinerary = prefs.itinerary.map(id => regions.find(r => r.id === id)).filter(r => !!r);
   function apply() {
     if (!suggestion) return;
-    setPrefs(p => ({ ...p, itinerary: suggestion.ids, planName: suggestion.title })); setSuggestion(null); notify('Roteiro guardado no seu caderno. Você pode mudar a ordem.');
+    setPrefs(p => ({ ...p, itinerary: suggestion.ids, planName: t(suggestion.title) })); setSuggestion(null); notify('Roteiro guardado no seu caderno. Você pode mudar a ordem.');
   }
   return <><div className="planner-intro"><div><p className="overline">O QUE CABE NO SEU DIA?</p><h2>Uma intenção antes de sair.</h2><p>Escolha um tema e um limite pessoal de tempo. A sugestão organiza uma, duas ou três observações; não estima viagem nem duração de atividades do jogo.</p></div><div className="editorial-label"><Compass size={22}/><span>PROPOSTA EDITORIAL<br/><strong>Sem coordenadas ou rotas calculadas.</strong></span></div></div>
     <div className="planner-layout"><section className="panel planner-form"><Select label="Quero observar…" value={interest} onChange={v => setInterest(v as Interest)} options={[{ value: 'contrastes', label: 'Contrastes entre paisagens' }, { value: 'natureza', label: 'Natureza e horizonte' }, { value: 'litoral', label: 'Água e litoral' }, { value: 'urbano', label: 'Cidades e construções' }]}/><Select label="Meu limite pessoal de sessão" value={minutes} onChange={setMinutes} options={[{ value: '30', label: '30 min · uma intenção' }, { value: '60', label: '60 min · duas observações' }, { value: '90', label: '90 min · até três observações' }]}/><label className="checkbox-label"><input type="checkbox" checked={preferNew} onChange={e => setPreferNew(e.target.checked)}/>Priorizar regiões que ainda não marquei como visitadas</label><button className="button lime" onClick={() => setSuggestion({ ids: suggestItinerary(interest, Number(minutes), prefs.visited, preferNew), title: `Sessão de ${minutes} min · ${interest}` })}><Route size={17}/>Gerar uma sugestão</button><p className="helper-text">Preferências de paisagem são critérios editoriais. Você pode escolher uma única parada e permanecer nela a sessão toda.</p></section>

@@ -36,7 +36,7 @@ export function readPreferences(): Preferences {
 }
 export function normalize(value: string) { return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, '').toLowerCase().trim(); }
 export function entrySearchText(entry: Entry) {
-  return [entry.title, entry.subtitle, entry.description, ...(entry.paragraphs || []), ...(entry.tags || []),
+  return [entry.title, entry.subtitle, entry.description, ...(entry.paragraphs || []), ...(entry.tags || []), ...(entry.searchTerms || []),
     ...(entry.sections || []).flatMap(s => [s.title, ...s.paragraphs, ...s.bullets])].join(' ');
 }
 export function filterEntries(entries: Entry[], query: string, category: string, spoilers: boolean) {
